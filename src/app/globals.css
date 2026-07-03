@@ -1,0 +1,602 @@
+:root {
+  --bg: #fbf5ef;
+  --paper: #fffdfa;
+  --soft: #fff3eb;
+  --ink: #3b302c;
+  --muted: #89756c;
+  --line: #eaded3;
+  --peach: #e9907d;
+  --peach-dark: #b85f50;
+  --leaf: #7ea590;
+  --shadow: 0 18px 38px rgba(111, 74, 55, 0.11);
+  --soft-shadow: 0 10px 22px rgba(111, 74, 55, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.36) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(rgba(255,255,255,0.36) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.loginPage {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.loginCard {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.loginBrand {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hintText {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.errorText {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff0ef;
+  color: #a34b43;
+  border: 1px solid #edc2bd;
+  font-weight: 800;
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 286px minmax(0, 1fr);
+}
+
+.saveToast {
+  position: fixed;
+  z-index: 30;
+  right: 24px;
+  top: 20px;
+  width: min(330px, calc(100vw - 32px));
+  border: 1px solid #e5b7ac;
+  border-radius: 8px;
+  background: rgba(255, 253, 250, 0.98);
+  box-shadow: var(--shadow);
+  padding: 13px 15px;
+  display: grid;
+  gap: 4px;
+}
+
+.saveToast span {
+  color: var(--peach-dark);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.saveToast strong {
+  line-height: 1.45;
+}
+
+.saveToast.error {
+  border-color: #edc2bd;
+  background: #fff4f2;
+}
+
+.saveToast.error span,
+.saveToast.error strong {
+  color: #a34b43;
+}
+
+.sidebar {
+  padding: 24px;
+  background: var(--soft);
+  border-right: 1px solid rgba(214, 184, 164, 0.68);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(214, 184, 164, 0.56);
+}
+
+.brandMark {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #f3c2b6;
+  color: #713a32;
+  font-weight: 900;
+  box-shadow: inset 0 -7px 0 rgba(255, 255, 255, 0.3);
+}
+
+.brand strong,
+.brand span,
+.familyCard span {
+  display: block;
+}
+
+.brand span,
+.familyCard p,
+.familyCard span,
+.hero p,
+.card span {
+  color: var(--muted);
+}
+
+.familyCard,
+.card,
+.hero {
+  background: rgba(255, 253, 250, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--soft-shadow);
+}
+
+.familyCard {
+  margin-top: auto;
+  padding: 17px;
+}
+
+.familyCard strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 20px;
+}
+
+.content {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+.hero {
+  padding: 26px;
+  box-shadow: var(--shadow);
+}
+
+.hero h1 {
+  max-width: 760px;
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.22;
+}
+
+.eyebrow {
+  margin: 0 0 7px;
+  color: var(--peach-dark);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.reminderSection {
+  margin: 18px 0;
+}
+
+.reminderList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.reminderItem {
+  display: grid;
+  gap: 6px;
+  border: 1px solid #ead2c9;
+  border-left: 5px solid var(--peach);
+  border-radius: 8px;
+  background: #fff8f4;
+  padding: 14px;
+  box-shadow: var(--soft-shadow);
+}
+
+.reminderItem.done {
+  border-left-color: var(--leaf);
+  background: #f2f8f4;
+}
+
+.reminderItem span,
+.reminderItem p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.reminderItem strong {
+  line-height: 1.35;
+}
+
+.card {
+  padding: 20px;
+}
+
+.card strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 20px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.82fr) minmax(0, 1.18fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.sectionTitle {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.sectionTitle h2,
+.formCard h2 {
+  margin: 0;
+}
+
+.pill {
+  flex-shrink: 0;
+  border: 1px solid #e7b6aa;
+  border-radius: 999px;
+  padding: 7px 10px;
+  color: var(--peach-dark);
+  background: #fff0ec;
+  font-weight: 900;
+}
+
+.dateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dayCell {
+  min-height: 84px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  padding: 15px;
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.dayCell.filled {
+  border-color: #e5b7ac;
+  background: #fff8f4;
+}
+
+.dayCell.selected {
+  border-color: var(--peach);
+  box-shadow: 0 0 0 3px rgba(233, 144, 125, 0.18), var(--soft-shadow);
+}
+
+.dayCell span {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.formCard {
+  display: grid;
+  gap: 16px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: #57453e;
+  font-weight: 900;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkboxLabel input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--peach);
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 13px;
+  background: white;
+  color: var(--ink);
+  outline: none;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.settingsSection {
+  margin-top: 18px;
+}
+
+.memorySection {
+  margin-top: 18px;
+}
+
+.memoryBook {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.memoryPage {
+  min-height: 280px;
+  background: rgba(255, 253, 250, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--soft-shadow);
+  padding: 24px;
+}
+
+.memoryPage h3 {
+  margin: 0 0 14px;
+  font-size: 26px;
+  line-height: 1.22;
+}
+
+.memoryPage p {
+  line-height: 1.7;
+}
+
+.memoryStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.memoryStats span {
+  border-radius: 999px;
+  border: 1px solid #ead2c9;
+  background: #fff3ed;
+  color: var(--peach-dark);
+  padding: 7px 10px;
+  font-weight: 900;
+}
+
+.panelCard {
+  display: grid;
+  gap: 16px;
+}
+
+.compactForm {
+  display: grid;
+  gap: 14px;
+}
+
+.recordList {
+  display: grid;
+  gap: 12px;
+}
+
+.recordItem {
+  display: grid;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  padding: 14px;
+}
+
+.recordItem span,
+.recordItem p,
+.emptyText {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.taskRecord {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.taskRecord.done {
+  opacity: 0.62;
+}
+
+.taskRecord.done strong {
+  text-decoration: line-through;
+}
+
+.checkButton {
+  min-height: 34px;
+  border: 1px solid #cde0d5;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #eef6f1;
+  color: #4c725f;
+  font-weight: 900;
+}
+
+.textButton {
+  border: 0;
+  background: transparent;
+  color: var(--peach-dark);
+  font-weight: 900;
+  padding: 0;
+  text-align: left;
+}
+
+.textLink {
+  color: var(--peach-dark);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.primaryButton {
+  min-height: 42px;
+  border-radius: 8px;
+  border: 0;
+  padding: 0 16px;
+  font-weight: 900;
+  background: var(--peach);
+  color: white;
+  box-shadow: 0 8px 18px rgba(186, 96, 79, 0.22);
+}
+
+.softButton {
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid #cde0d5;
+  padding: 0 14px;
+  font-weight: 900;
+  background: #eef6f1;
+  color: #4c725f;
+}
+
+.familyCard form {
+  margin-top: 12px;
+}
+
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 13px;
+  background: white;
+  color: var(--ink);
+  outline: none;
+}
+
+@media (max-width: 860px) {
+  .app,
+  .workspace,
+  .grid,
+  .reminderList,
+  .detailGrid,
+  .memoryBook,
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .content,
+  .sidebar {
+    padding: 18px;
+  }
+
+  .familyCard {
+    margin-top: 0;
+  }
+
+  .hero h1 {
+    font-size: 26px;
+  }
+
+  .saveToast {
+    left: 16px;
+    right: 16px;
+    top: 12px;
+    width: auto;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .sidebar,
+  .hero,
+  .grid,
+  .workspace,
+  .detailGrid,
+  .settingsSection,
+  .memorySection .sectionTitle button {
+    display: none !important;
+  }
+
+  .app,
+  .content,
+  .memoryBook {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .memorySection {
+    margin: 0;
+  }
+
+  .memoryPage {
+    break-inside: avoid;
+    box-shadow: none;
+    margin-bottom: 16px;
+  }
+}
