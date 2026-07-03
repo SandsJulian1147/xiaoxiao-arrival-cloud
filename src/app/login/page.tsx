@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSimpleSession } from "@/lib/simple-session";
+import { getMissingSupabaseAdminEnv } from "@/lib/supabase-admin";
 import { loginWithInvite } from "./actions";
 
 type Props = {
@@ -12,6 +13,7 @@ export default async function LoginPage({ searchParams }: Props) {
 
   const params = await searchParams;
   const error = params?.error;
+  const missingEnv = getMissingSupabaseAdminEnv();
 
   return (
     <main className="loginPage">
@@ -26,6 +28,12 @@ export default async function LoginPage({ searchParams }: Props) {
 
         {error ? (
           <p className="errorText">{error === "invite" ? "邀请码不对，再检查一下。" : "请选择妈妈或爸爸身份。"}</p>
+        ) : null}
+
+        {missingEnv.length ? (
+          <p className="errorText">
+            线上环境变量还没配置完整：{missingEnv.join("、")}。请在 Vercel 里补齐后重新部署。
+          </p>
         ) : null}
 
         <label>
@@ -46,7 +54,7 @@ export default async function LoginPage({ searchParams }: Props) {
           <input name="displayName" placeholder="例如：妈妈 / 爸爸" />
         </label>
 
-        <button className="primaryButton" type="submit">进入家庭空间</button>
+        <button className="primaryButton" type="submit" disabled={missingEnv.length > 0}>进入家庭空间</button>
         <p className="hintText">当前默认邀请码是 XIAO2026。正式部署时可在环境变量里修改。</p>
       </form>
     </main>
