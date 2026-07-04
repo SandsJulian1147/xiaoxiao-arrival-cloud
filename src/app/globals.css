@@ -216,9 +216,37 @@ button:disabled {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 14px;
   margin: 18px 0;
+}
+
+.activitySection {
+  margin: 18px 0;
+}
+
+.activityList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.activityItem {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 253, 250, 0.94);
+  padding: 14px;
+  box-shadow: var(--soft-shadow);
+}
+
+.activityItem span,
+.activityItem p,
+.metaText {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
 }
 
 .reminderSection {
@@ -456,6 +484,12 @@ textarea {
   line-height: 1.55;
 }
 
+.recordActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .taskRecord {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
@@ -521,6 +555,11 @@ textarea {
   color: #4c725f;
 }
 
+.fullButton {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .familyCard form {
   margin-top: 12px;
 }
@@ -539,6 +578,7 @@ select {
   .app,
   .workspace,
   .grid,
+  .activityList,
   .reminderList,
   .detailGrid,
   .memoryBook,

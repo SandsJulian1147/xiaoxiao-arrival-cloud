@@ -31,6 +31,23 @@ function roleLabel(role: SimpleSession["role"]) {
   return role === "mother" ? "妈妈" : "爸爸";
 }
 
+function actorLabel(actor: string) {
+  if (actor === "mother") return "妈妈";
+  if (actor === "father") return "爸爸";
+  return "家人";
+}
+
+function updateLabel(value: string) {
+  if (!value) return "刚刚";
+  const diff = Date.now() - new Date(value).getTime();
+  const minutes = Math.max(0, Math.round(diff / 60000));
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟前`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} 小时前`;
+  return new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+}
+
 function daysBetween(from: string, to: string) {
   const start = new Date(`${from}T00:00:00`);
   const end = new Date(`${to}T00:00:00`);
@@ -79,8 +96,12 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
   const [selectedDate, setSelectedDate] = useState(todayISO());
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [editingCheckupId, setEditingCheckupId] = useState<string | null>(null);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedEntry = state?.entries.find((entry) => entry.date === selectedDate);
+  const editingCheckup = state?.checkups.find((checkup) => checkup.id === editingCheckupId);
+  const editingTask = state?.tasks.find((task) => task.id === editingTaskId);
 
   useEffect(() => {
     loadFamilyStateAction().then(setState);
@@ -129,8 +150,9 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
   }
 
   async function saveCheckup(formData: FormData) {
+    const editingId = String(formData.get("id") || "");
     const checkup: Checkup = {
-      id: makeId(),
+      id: editingId || makeId(),
       date: String(formData.get("date") || todayISO()),
       hospital: String(formData.get("hospital") || ""),
       item: String(formData.get("item") || ""),
@@ -141,25 +163,30 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
       createdBy: session.role,
       updatedAt: new Date().toISOString()
     };
-    await runAction("checkup", "产检记录已保存", () => upsertCheckupAction(checkup));
+    await runAction("checkup", editingId ? "产检记录已更新" : "产检记录已保存", () => upsertCheckupAction(checkup));
+    setEditingCheckupId(null);
   }
 
   async function removeCheckup(id: string) {
     await runAction(`delete-checkup-${id}`, "产检记录已删除", () => deleteCheckupAction(id));
+    if (editingCheckupId === id) setEditingCheckupId(null);
   }
 
   async function saveTask(formData: FormData) {
+    const editingId = String(formData.get("id") || "");
+    const existingTask = state?.tasks.find((task) => task.id === editingId);
     const task: Task = {
-      id: makeId(),
+      id: editingId || makeId(),
       title: String(formData.get("title") || ""),
       dueDate: String(formData.get("dueDate") || ""),
       materials: String(formData.get("materials") || ""),
-      done: false,
+      done: existingTask?.done ?? false,
       visibility: "shared",
       createdBy: session.role,
       updatedAt: new Date().toISOString()
     };
-    await runAction("task", "准备事项已记下", () => upsertTaskAction(task));
+    await runAction("task", editingId ? "准备事项已更新" : "准备事项已记下", () => upsertTaskAction(task));
+    setEditingTaskId(null);
   }
 
   async function toggleTask(task: Task) {
@@ -170,6 +197,7 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
 
   async function removeTask(id: string) {
     await runAction(`delete-task-${id}`, "准备事项已删除", () => deleteTaskAction(id));
+    if (editingTaskId === id) setEditingTaskId(null);
   }
 
   async function saveProfile(formData: FormData) {
@@ -181,6 +209,22 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
       letter: String(formData.get("letter") || "")
     };
     await runAction("profile", "家庭设置已保存", () => saveProfileAction(profile));
+  }
+
+  async function shareInvite() {
+    const url = typeof window !== "undefined" ? window.location.origin : "";
+    const text = `邀请你加入「${state?.profile.familyName || "小小来临"}」：${url}，邀请码 XIAO2026`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "小小来临", text, url });
+        showNotice("success", "邀请已经打开，可以发给家人了。");
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      showNotice("success", "邀请内容已复制，可以粘贴到微信。");
+    } catch {
+      showNotice("error", "没有复制成功，请手动复制页面链接。");
+    }
   }
 
   if (!state) {
@@ -237,6 +281,11 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
   const weeklyMood = topItems(weeklyEntries.flatMap((entry) => entry.mood));
   const weeklyBody = topItems(weeklyEntries.flatMap((entry) => entry.body));
   const latestNote = weeklyEntries.find((entry) => entry.motherNote || entry.fatherNote);
+  const latestUpdates = [
+    ...state.entries.map((entry) => ({ id: `entry-${entry.id}`, type: "每日记录", title: dateLabel(entry.date), actor: entry.createdBy, updatedAt: entry.updatedAt })),
+    ...state.checkups.map((checkup) => ({ id: `checkup-${checkup.id}`, type: "产检", title: checkup.item, actor: checkup.createdBy, updatedAt: checkup.updatedAt })),
+    ...state.tasks.map((task) => ({ id: `task-${task.id}`, type: "准备", title: task.title, actor: task.createdBy, updatedAt: task.updatedAt }))
+  ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4);
 
   return (
     <main className="app">
@@ -260,6 +309,7 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
           <strong>{state.profile.familyName}</strong>
           <p>{info ? `孕 ${info.week} 周 + ${info.day} 天` : "还没有设置预产期"}</p>
           <p>{roleLabel(session.role)} · {session.displayName}</p>
+          <button className="softButton fullButton" type="button" onClick={shareInvite}>邀请家人加入</button>
           <form action={logoutAction}>
             <button className="softButton" type="submit">切换身份</button>
           </form>
@@ -286,6 +336,29 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
             <span>当前身份</span>
             <strong>{roleLabel(session.role)}</strong>
           </article>
+          <article className="card">
+            <span>最近更新</span>
+            <strong>{latestUpdates[0] ? `${actorLabel(latestUpdates[0].actor)} · ${updateLabel(latestUpdates[0].updatedAt)}` : "暂无记录"}</strong>
+          </article>
+        </section>
+
+        <section className="activitySection">
+          <div className="sectionTitle">
+            <div>
+              <p className="eyebrow">协作动态</p>
+              <h2>最近谁更新了什么</h2>
+            </div>
+            <button className="softButton" type="button" onClick={shareInvite}>分享邀请</button>
+          </div>
+          <div className="activityList">
+            {latestUpdates.length ? latestUpdates.map((item) => (
+              <article className="activityItem" key={item.id}>
+                <span>{item.type}</span>
+                <strong>{item.title}</strong>
+                <p>{actorLabel(item.actor)}更新 · {updateLabel(item.updatedAt)}</p>
+              </article>
+            )) : <p className="emptyText">还没有协作动态。</p>}
+          </div>
         </section>
 
         <section className="reminderSection">
@@ -366,17 +439,19 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
                 <h2>医院小档案</h2>
               </div>
             </div>
-            <form action={saveCheckup} className="compactForm">
+            <form action={saveCheckup} className="compactForm" key={editingCheckupId || "new-checkup"}>
+              <input name="id" type="hidden" value={editingCheckup?.id || ""} />
               <div className="twoCol">
-                <label>检查日期<input name="date" type="date" required /></label>
-                <label>下次检查<input name="nextDate" type="date" /></label>
+                <label>检查日期<input name="date" type="date" required defaultValue={editingCheckup?.date || ""} /></label>
+                <label>下次检查<input name="nextDate" type="date" defaultValue={editingCheckup?.nextDate || ""} /></label>
               </div>
-              <label>项目<input name="item" placeholder="例如：NT、B超、糖耐" required /></label>
-              <label>医院 / 科室<input name="hospital" placeholder="例如：妇产科" /></label>
-              <label>报告链接<input name="reportUrl" placeholder="先粘贴报告图片或文件链接" /></label>
-              <label>医生嘱咐<textarea name="note" rows={3} /></label>
+              <label>项目<input name="item" placeholder="例如：NT、B超、糖耐" required defaultValue={editingCheckup?.item || ""} /></label>
+              <label>医院 / 科室<input name="hospital" placeholder="例如：妇产科" defaultValue={editingCheckup?.hospital || ""} /></label>
+              <label>报告链接<input name="reportUrl" placeholder="先粘贴报告图片或文件链接" defaultValue={editingCheckup?.reportUrl || ""} /></label>
+              <label>医生嘱咐<textarea name="note" rows={3} defaultValue={editingCheckup?.note || ""} /></label>
+              {editingCheckup ? <button className="softButton" type="button" onClick={() => setEditingCheckupId(null)}>取消修改</button> : null}
               <button className="primaryButton" type="submit" disabled={busyAction === "checkup"}>
-                {busyAction === "checkup" ? "保存中..." : "保存产检"}
+                {busyAction === "checkup" ? "保存中..." : editingCheckup ? "保存修改" : "保存产检"}
               </button>
             </form>
             <div className="recordList">
@@ -385,15 +460,19 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
                   <strong>{checkup.item}</strong>
                   <span>{dateLabel(checkup.date)} · {checkup.hospital || "未填写医院"}</span>
                   <p>{checkup.note || "暂无医生嘱咐"}</p>
+                  <p className="metaText">{actorLabel(checkup.createdBy)}更新 · {updateLabel(checkup.updatedAt)}</p>
                   {checkup.reportUrl ? <a className="textLink" href={checkup.reportUrl} target="_blank" rel="noreferrer">查看报告</a> : null}
-                  <button
-                    className="textButton"
-                    type="button"
-                    disabled={busyAction === `delete-checkup-${checkup.id}`}
-                    onClick={() => removeCheckup(checkup.id)}
-                  >
-                    {busyAction === `delete-checkup-${checkup.id}` ? "删除中..." : "删除"}
-                  </button>
+                  <div className="recordActions">
+                    <button className="textButton" type="button" onClick={() => setEditingCheckupId(checkup.id)}>修改</button>
+                    <button
+                      className="textButton"
+                      type="button"
+                      disabled={busyAction === `delete-checkup-${checkup.id}`}
+                      onClick={() => removeCheckup(checkup.id)}
+                    >
+                      {busyAction === `delete-checkup-${checkup.id}` ? "删除中..." : "删除"}
+                    </button>
+                  </div>
                 </div>
               )) : <p className="emptyText">还没有产检记录。</p>}
             </div>
@@ -406,14 +485,16 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
                 <h2>把琐碎的事一件件办完</h2>
               </div>
             </div>
-            <form action={saveTask} className="compactForm">
-              <label>事项<input name="title" placeholder="例如：建档、准备住院包" required /></label>
+            <form action={saveTask} className="compactForm" key={editingTaskId || "new-task"}>
+              <input name="id" type="hidden" value={editingTask?.id || ""} />
+              <label>事项<input name="title" placeholder="例如：建档、准备住院包" required defaultValue={editingTask?.title || ""} /></label>
               <div className="twoCol">
-                <label>截止日期<input name="dueDate" type="date" /></label>
-                <label>材料备注<input name="materials" placeholder="身份证、医保卡等" /></label>
+                <label>截止日期<input name="dueDate" type="date" defaultValue={editingTask?.dueDate || ""} /></label>
+                <label>材料备注<input name="materials" placeholder="身份证、医保卡等" defaultValue={editingTask?.materials || ""} /></label>
               </div>
+              {editingTask ? <button className="softButton" type="button" onClick={() => setEditingTaskId(null)}>取消修改</button> : null}
               <button className="primaryButton" type="submit" disabled={busyAction === "task"}>
-                {busyAction === "task" ? "保存中..." : "记一件事"}
+                {busyAction === "task" ? "保存中..." : editingTask ? "保存修改" : "记一件事"}
               </button>
             </form>
             <div className="recordList">
@@ -430,15 +511,19 @@ export function HomeClient({ session, logoutAction }: { session: SimpleSession; 
                   <div>
                     <strong>{task.title}</strong>
                     <span>截止：{dateLabel(task.dueDate || "")} · {task.materials || "没有备注"}</span>
+                    <p className="metaText">{actorLabel(task.createdBy)}更新 · {updateLabel(task.updatedAt)}</p>
                   </div>
-                  <button
-                    className="textButton"
-                    type="button"
-                    disabled={busyAction === `delete-task-${task.id}`}
-                    onClick={() => removeTask(task.id)}
-                  >
-                    {busyAction === `delete-task-${task.id}` ? "删除中..." : "删除"}
-                  </button>
+                  <div className="recordActions">
+                    <button className="textButton" type="button" onClick={() => setEditingTaskId(task.id)}>修改</button>
+                    <button
+                      className="textButton"
+                      type="button"
+                      disabled={busyAction === `delete-task-${task.id}`}
+                      onClick={() => removeTask(task.id)}
+                    >
+                      {busyAction === `delete-task-${task.id}` ? "删除中..." : "删除"}
+                    </button>
+                  </div>
                 </div>
               )) : <p className="emptyText">还没有准备事项。</p>}
             </div>
